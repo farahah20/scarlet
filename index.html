@@ -287,6 +287,7 @@ function learnHome(){
     '<p>Every slide of the three lectures, explained in plain words with the slide pictures. Then questions.</p>' +
     '<p class="small"><b>Written part:</b> from the last chapter only (Circulatory disorders). Two questions, five marks each. Q1 is one of the chapter\'s two tables. Q2 is enumerate or complete.</p>' +
     '<div><div class="small muted">Lessons read: ' + done + ' of ' + total + '</div>' + bar(done, total) + '</div></div>' +
+    '<div class="rows mt"><button class="row star" data-go="learn/focus"><span class="grow"><b>Final focus <span class="tag">new</span></b><small>What the class group sent on 23 Dec: the three files and the five written questions with answers</small></span><span class="chev">›</span></button></div>' +
     '<input class="search mt" id="q" type="search" placeholder="Search the lessons" autocomplete="off"><div id="hits"></div>' +
     '<h3>Chapters</h3><div class="rows">' + D.L.map(function(c){
       var n = c.sections.filter(function(s){ return S.read[s.id]; }).length;
@@ -333,6 +334,56 @@ function sectionPage(cid, sid){
   view.innerHTML = h;
 }
 
+
+/* ---------- Final focus: what the class group sent on 23 Dec ---------- */
+var FOCUS = [
+  { n:1, q:'Compare between dry and moist gangrene.', tbl:'dm', src:'slide 52' },
+  { n:2, q:'Compare between exudate and transudate.', tbl:'te', src:'slide 48' },
+  { n:3, q:'Causes of edema.', en:['Enumerate the causes of edema.'], src:'slide 41', ans:[
+    '<b>Increase in the permeability of the capillaries:</b> inflammation and allergy.',
+    '<b>Increase in the venous pressure:</b> thrombus, heart failure and liver cirrhosis.',
+    '<b>Decrease in the osmotic pressure of the plasma:</b> protein loss in renal diseases, liver cirrhosis, malnutrition, and pregnancy disorders such as pre-eclampsia.',
+    '<b>Lymphatic obstruction:</b> inflammation, neoplasia, postsurgical and post irradiation.',
+    '<b>Sodium retention:</b> excessive salt intake with renal insufficiency, increased activity of the renin angiotensin system, and increased secretion of adrenal hormones.' ] },
+  { n:4, q:'Enumerate the types of embolism.', en:['Enumerate the types of emboli.'], src:'slides 37 and 38', ans:[
+    '<b>Detached part of a thrombus (thrombo-embolism):</b> non-infected emboli lead to infarction; infected ones lead to pyemia.',
+    '<b>Tumor emboli:</b> secondary deposits in distant organs, known as metastasis.',
+    '<b>Parasitic emboli:</b> bilharzial ova (granulation tissue and fibrosis in the liver or lungs); Entameba histolytica (amoebic liver abscess).',
+    '<b>Air emboli:</b> cut wounds in the neck, brain surgery, trauma to the lung, severe diving. Arterial air embolism is the more dangerous.',
+    '<b>Fat emboli:</b> fracture of bone, trauma to soft tissue, burn, severe fatty liver.',
+    '<b>Atheromatous emboli:</b> fragments of an atheromatous plaque in the aorta; renal infarction and renal failure; purple toe syndrome.',
+    '<b>Amniotic fluid emboli:</b> a rare obstetric emergency; respiratory failure and cardiogenic shock.' ] },
+  { n:5, q:'Types of edema.', en:['Enumerate the types of local edema.', 'Enumerate the causes of generalized edema.'], src:'slide 43', ans:[
+    '<b>Local edema:</b> inflammation; venous congestion or obstruction; lymphatic obstruction; allergic edema (angioedema).',
+    '<b>Generalized edema:</b> right side heart failure; renal cause (nephritic and nephrotic syndromes); hepatic cause (liver cirrhosis); nutritional cause (protein malnutrition).' ] }
+];
+function wTable(id){ return D.W.tables.filter(function(x){ return x.id === id; })[0]; }
+function enumByQ(qs){ return D.W.enum.filter(function(e){ return qs.indexOf(e.q) >= 0; }); }
+function focusItems(f){ return f.tbl ? [tblItem(f.tbl, 0)] : enumItems(enumByQ(f.en)); }
+function focusPage(){
+  var h = '<button class="back" data-go="learn">‹ Home</button><span class="eyebrow" style="display:block">From the class group · 23 December</span><h2>Final focus</h2>' +
+    '<p class="muted mt">What was sent in the GPATH 202 group as the content of the final, in one place.</p>' +
+    '<div class="card mt"><span class="eyebrow">What the group said</span><ul class="pts">' +
+    '<li><b>The class rep (23 Dec):</b> the written is two questions, five marks each, from <b>Circulatory</b>, and one of them is a table.</li>' +
+    '<li><b>Three files were sent as the final\'s content:</b> Tissue Renewal, Tuberculosis and Circulatory disorders. A student asked whether only these are in the final; another student answered yes, only these. That is a student\'s word, not the doctor\'s.</li>' +
+    '<li><b>The written content sent with them:</b> five questions with their answers, forwarded as last summer\'s written exam. They are below.</li></ul></div>' +
+    '<h3>The three files</h3><p class="small muted">These are the same three lecture decks this game already teaches slide by slide. Each one opens its lessons.</p><div class="rows mt">' +
+    [['tr','Tissue Renewal','32 slides'],['tb','Tuberculosis','31 slides'],['cd','Circulatory disorders','62 slides · the written chapter']].map(function(x){
+      var c = CH[x[0]], n = c.sections.filter(function(s){ return S.read[s.id]; }).length;
+      return '<button class="row' + (x[0] === 'cd' ? ' star' : '') + '" data-go="learn/' + x[0] + '"><span class="grow"><b>' + x[1] + '</b><small>' + x[2] + ' · ' + c.sections.length + ' lessons · ' + pool('m', x[0]).length + ' MCQ · ' + pool('t', x[0]).length + ' true/false</small></span><span class="n">' + n + '/' + c.sections.length + '</span><span class="chev">›</span></button>';
+    }).join('') + '</div>' +
+    '<h3>The five written questions</h3><p class="small muted">Answers checked against the lecture slides. Learn each one, then write it from memory.</p>' +
+    '<button class="btn wax big mt" data-act="focusall">Write all five from memory</button>';
+  FOCUS.forEach(function(f){
+    h += '<div class="card mt"><span class="eyebrow">Question ' + f.n + ' · ' + esc(f.src) + '</span><h3 style="margin-top:4px">' + esc(f.q) + '</h3>';
+    if (f.tbl){ var t = wTable(f.tbl); h += tableHTML({ cols:t.cols, rows:t.rows.map(function(r){ return [r.k, r.a[0], r.b[0]]; }) }); }
+    else h += '<ol class="pts">' + f.ans.map(function(a){ return '<li>' + a + '</li>'; }).join('') + '</ol>';
+    h += '<button class="btn big mt" data-act="focus1" data-n="' + f.n + '">Write this one from memory</button></div>';
+  });
+  h += '<p class="foot">The five questions and their answer pictures were forwarded in the group by a student as last summer\'s written exam. They show the style; nobody has said the same five will come again. The class rep confirmed only the format: two questions from Circulatory, one of them a table. For the rest of the chapter, use the Written tab.</p>';
+  view.innerHTML = h;
+}
+
 /* ---------- MCQ and True/False tabs ---------- */
 var PICK = { m:{ ch:'all', n:10 }, t:{ ch:'all', n:10 }, mock:{ n:20 } };
 function quizTab(kind){
@@ -356,7 +407,7 @@ function draw(list, n){
 function writtenTab(){
   var b = S.best;
   function best(k){ return b[k] != null ? 'Best: ' + b[k] + '%' : 'Not tried yet'; }
-  view.innerHTML = '<h2>Written</h2><div class="card mt"><span class="eyebrow">What the group chat says</span><ul class="pts"><li>From the <b>last chapter only</b>: Circulatory disorders.</li><li><b>Two questions, five marks each.</b></li><li><b>Q1: a table.</b> The chapter has two tables. One of them comes, with five things to answer.</li><li><b>Q2: enumerate or complete</b>, on the rest of the chapter. Simple items.</li></ul></div>' +
+  view.innerHTML = '<h2>Written</h2><div class="card mt"><span class="eyebrow">What the group chat says</span><ul class="pts"><li>From the <b>last chapter only</b>: Circulatory disorders.</li><li><b>Two questions, five marks each.</b></li><li><b>Q1: a table.</b> The chapter has two tables. One of them comes, with five things to answer.</li><li><b>Q2: enumerate or complete</b>, on the rest of the chapter. Simple items.</li><li>Confirmed again by the class rep on 23 Dec.</li></ul><button class="btn big mt" data-go="learn/focus">The five written questions sent in the group</button></div>' +
     '<h3>Question 1: the two tables</h3><div class="rows">' + D.W.tables.map(function(t){
       return '<div class="row star" style="flex-wrap:wrap"><span class="grow"><b>' + esc(t.title) + '</b><small>' + t.rows.length + ' rows · ' + esc(t.src) + ' · ' + best('t-' + t.id) + '</small></span>' +
         '<div class="duo" style="width:100%;margin-top:4px"><button class="btn" data-act="tbl5" data-t="' + t.id + '">5 rows, exam style</button><button class="btn wax" data-act="tbl" data-t="' + t.id + '">Whole table</button></div></div>';
@@ -541,7 +592,7 @@ function route(){
   var p = (location.hash || '#learn').slice(1).split('/'), tab = p[0];
   if (['learn','mcq','tf','written','mock'].indexOf(tab) < 0) tab = 'learn';
   document.querySelectorAll('nav.tabs button').forEach(function(b){ if (b.dataset.go === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  if (tab === 'learn'){ if (p[2]) sectionPage(p[1], p[2]); else if (p[1]) chapterPage(p[1]); else learnHome(); }
+  if (tab === 'learn'){ if (p[1] === 'focus') focusPage(); else if (p[2]) sectionPage(p[1], p[2]); else if (p[1]) chapterPage(p[1]); else learnHome(); }
   else if (tab === 'mcq') quizTab('m');
   else if (tab === 'tf') quizTab('t');
   else if (tab === 'written') writtenTab();
@@ -566,6 +617,8 @@ document.addEventListener('click', function(e){
   else if (act === 'enum5'){ start(enumItems(shuffle(D.W.enum).slice(0, 5)), back, { title:'Enumerate', bestKey:'enum' }); }
   else if (act === 'enumall'){ start(enumItems(D.W.enum), back, { title:'Enumerate, all lists' }); }
   else if (act === 'blank10'){ start(draw(D.W.blank, 10).map(function(b){ return blankItem([b]); }), back, { title:'Complete', bestKey:'blank' }); }
+  else if (act === 'focus1'){ var f = FOCUS[+a.dataset.n - 1]; start(focusItems(f), back, { title:'Question ' + f.n }); }
+  else if (act === 'focusall'){ var fl = []; FOCUS.forEach(function(x){ fl = fl.concat(focusItems(x)); }); start(fl, back, { title:'The five written questions', bestKey:'focus' }); }
   else if (act === 'mock') startMock();
 });
 document.addEventListener('keydown', function(e){ if (e.key === 'Enter' && R && e.target.tagName === 'INPUT'){ var ins = Array.prototype.slice.call(view.querySelectorAll('input.in')), i = ins.indexOf(e.target); if (i >= 0 && i < ins.length - 1) ins[i + 1].focus(); else { var b = document.querySelector('.nextbar .btn'); if (b && !b.disabled) b.click(); } } });
